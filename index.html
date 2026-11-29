@@ -1399,9 +1399,12 @@
         @media (prefers-color-scheme: dark) { .cpx { --cpx-hd: #36425f; } }
         .cpx-hd { display: grid; grid-template-columns: auto 1fr; grid-template-areas: "l n" "c c" "s s"; gap: 8px 12px;
                   align-items: center; padding: 10px 12px; cursor: pointer; background: var(--cpx-hd); color: #fff; }
-        .cpx-logo { grid-area: l; width: 60px; height: 42px; background: #fff; border-radius: 8px; display: grid;
-                    place-items: center; padding: 4px; font-size: 0.7em; color: #333; text-align: center; }
-        .cpx-logo img { max-width: 100%; max-height: 100%; }
+        .cpx-logo { grid-area: l; width: 60px; height: 42px; box-sizing: border-box; background: #fff; border-radius: 8px;
+                    display: flex; align-items: center; justify-content: center; padding: 4px; overflow: hidden;
+                    font-size: 0.7em; color: #333; text-align: center; }
+        /* Fill the box and let object-fit shrink to whichever side limits (square logos were overflowing
+           the height: max-height:100% can't resolve against an auto grid row). */
+        .cpx-logo img { width: 100%; height: 100%; object-fit: contain; }
         .cpx-nm { grid-area: n; min-width: 0; }
         .cpx-nm b { display: block; }
         .cpx-nm small, .cpx-sum { color: rgba(255,255,255,.72); }
@@ -1587,7 +1590,7 @@
 
         <footer>
             <p>Data from Cineplex websites, TMDB, OMDB</p>
-            <p>2026-11-29 09:05 Δ 11:05</p>
+            <p>2026-11-29 09:05 Δ 11:19</p>
             <p><a href="#about" id="about-link" style="color:inherit; text-decoration:underline;">About / このサイトについて</a> &middot; <a href="mailto:movies@muux.com" style="color:inherit; text-decoration:underline;">movies@muux.com</a></p>
         </footer>
     </div>
