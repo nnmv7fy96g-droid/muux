@@ -1658,14 +1658,6 @@
                                     <option value="Chinese">Chinese</option><option value="Foreign">Foreign</option><option value="French">French</option><option value="German">German</option><option value="Italian">Italian</option><option value="Korean">Korean</option>
                                 </select>
                             </div>
-                            <div class="filter-control">
-                                <label for="eraFilter">Release year</label>
-                                <select id="eraFilter" title="Original release year">
-                                    <option value="all">All Years</option>
-                                    <option value="older">Older Films (2024 &amp; earlier)</option>
-                                    <option value="recent">Recent Releases</option>
-                                </select>
-                            </div>
                             <div class="filter-control" id="genreControl">
                                 <label id="genreLabel">Genres</label>
                                 <div class="genre-picker">
@@ -1739,7 +1731,7 @@
 
         <footer>
             <p>Data from Cineplex websites, TMDB, OMDB</p>
-            <p>2026-12-05 09:05 Δ 00:10</p>
+            <p>2026-12-05 09:05 Δ 00:37</p>
             <p><a href="#about" id="about-link" style="color:inherit; text-decoration:underline;">About / このサイトについて</a> &middot; <a href="mailto:movies@muux.com" style="color:inherit; text-decoration:underline;">movies@muux.com</a></p>
         </footer>
     </div>
@@ -2271,7 +2263,7 @@ const GV_SPECTRUM = ["Romance", "Family", "Drama", "Western", "Mystery", "Crime"
             if (search) parts.push(`“${search}”`);
             parts.push(document.getElementById('cineplexFilter').selectedOptions[0].textContent.trim());
             parts.push(document.getElementById('dateFilter').selectedOptions[0].textContent.trim());
-            for (const id of ['timeRangeFilter', 'languageFilter', 'eraFilter', 'formatFilter']) {
+            for (const id of ['timeRangeFilter', 'languageFilter', 'formatFilter']) {
                 const el = document.getElementById(id);
                 const defaultValue = id === 'timeRangeFilter' ? 'allday' : 'all';
                 if (el.value !== defaultValue) parts.push(el.selectedOptions[0].textContent.trim());
@@ -2560,12 +2552,6 @@ const GV_SPECTRUM = ["Romance", "Family", "Drama", "Western", "Mystery", "Crime"
         function olderYear(movie) {
             return (movie.release_year && movie.release_year <= ERA_CUTOFF) ? movie.release_year : null;
         }
-        // 'recent' = not older, so films with an unknown year (events, concerts) count as recent.
-        function eraMatches(movie, era) {
-            if (era === 'all') return true;
-            const old = olderYear(movie) !== null;
-            return era === 'older' ? old : !old;
-        }
         function langBadgeInner(lang) {
             const code = LANG_CODES[lang];
             return code
@@ -2581,7 +2567,6 @@ const GV_SPECTRUM = ["Romance", "Family", "Drama", "Western", "Mystery", "Crime"
             const parts = [txt('cineplexFilter'), txt('dateFilter')];
             if (document.getElementById('timeRangeFilter').value !== 'allday') parts.push(txt('timeRangeFilter'));
             if (document.getElementById('languageFilter').value !== 'all') parts.push(txt('languageFilter'));
-            if (document.getElementById('eraFilter').value !== 'all') parts.push(txt('eraFilter'));
             if (document.getElementById('formatFilter').value !== 'all') parts.push(txt('formatFilter'));
             if (homeFilterActive()) parts.push(txt('notAtTjoyFilter'));
             const selectedGenres = Array.from(document.getElementById('genreFilter').selectedOptions);
@@ -2595,7 +2580,6 @@ const GV_SPECTRUM = ["Romance", "Family", "Drama", "Western", "Mystery", "Crime"
             const cineplexFilter = document.getElementById('cineplexFilter').value;
             const dateFilter      = document.getElementById('dateFilter').value;
             const languageFilter  = document.getElementById('languageFilter').value;
-            const eraFilter       = document.getElementById('eraFilter').value;
             // Selected genres combine with OR. Hide Animation is independent
             // so it can be combined with any genre selection.
             const genreFilters = Array.from(
@@ -2817,7 +2801,6 @@ const GV_SPECTRUM = ["Romance", "Family", "Drama", "Western", "Mystery", "Crime"
                     if (animationFilter === 'hide' && movie.is_animation)  return;
                     if (animationFilter === 'only' && !movie.is_animation) return;
                     if (genreFilters.length && !genreFilters.some(genre => movie.genres.includes(genre))) return;
-                    if (!eraMatches(movie, eraFilter)) return;
 
                     Object.values(movie.showtimes_by_date).forEach(showings => {
                         showings.forEach(s => {
@@ -2974,7 +2957,6 @@ const GV_SPECTRUM = ["Romance", "Family", "Drama", "Western", "Mystery", "Crime"
                 if (animationFilter === 'only' && !movie.is_animation) return false;
                 if (genreFilters.length && !genreFilters.some(genre => movie.genres.includes(genre)))
                     return false;
-                if (!eraMatches(movie, eraFilter)) return false;
                 // When a specific date is selected and sorting by showtime,
                 // hide movies whose last screening on that date has already passed.
                 // Only meaningful for today/future dates -- for a past date
@@ -3900,7 +3882,6 @@ const GV_SPECTRUM = ["Romance", "Family", "Drama", "Western", "Mystery", "Crime"
         document.getElementById('dateFilter').addEventListener('change', renderMovies);
         document.getElementById('timeRangeFilter').addEventListener('change', renderMovies);
         document.getElementById('languageFilter').addEventListener('change', renderMovies);
-        document.getElementById('eraFilter').addEventListener('change', renderMovies);
         document.getElementById('formatFilter').addEventListener('change', renderMovies);
         document.getElementById('notAtTjoyFilter').addEventListener('change', renderMovies);
         document.getElementById('sortFilter').addEventListener('change', renderMovies);
@@ -3915,7 +3896,6 @@ const GV_SPECTRUM = ["Romance", "Family", "Drama", "Western", "Mystery", "Crime"
             document.getElementById('dateFilter').value = 'all';
             document.getElementById('timeRangeFilter').value = 'allday';
             document.getElementById('languageFilter').value = 'all';
-            document.getElementById('eraFilter').value = 'all';
             document.getElementById('formatFilter').value = 'all';
             document.getElementById('notAtTjoyFilter').value = 'all';
             document.querySelectorAll('.genre-choice, #hideAnimationFilter').forEach(input => input.checked = false);
